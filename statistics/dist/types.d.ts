@@ -194,14 +194,43 @@ export interface AnalysisResult {
     stadium: string;
     /** Lambdas calculados */
     lambdas: LambdaResult;
-    /** Matriz de placares */
+    /** Matriz de placares (Poisson puro) */
     scoreMatrix: ScoreMatrix;
-    /** Probabilidades de todos os mercados */
+    /** Matriz de placares corrigida por Dixon-Coles (opcional) */
+    dcScoreMatrix?: ScoreMatrix;
+    /** Probabilidades de todos os mercados (Poisson) */
     markets: MarketProbabilities;
     /** Configuração usada */
     config: AnalysisConfig;
     /** Timestamp da geração */
     createdAt: string;
+    /** Score de confiança do modelo (0–100) baseado na qualidade dos dados */
+    modelConfidence?: number;
+    /** Label de confiança ('Muito Alta' | 'Alta' | 'Moderada' | 'Baixa' | 'Muito Baixa') */
+    modelConfidenceLabel?: string;
+    /** Pesos usados no modelo híbrido */
+    hybridWeights?: {
+        model: number;
+        market: number;
+    };
+    /** Odds de mercado que foram usadas para o modelo híbrido (se informadas) */
+    marketOddsUsed?: {
+        home?: number;
+        draw?: number;
+        away?: number;
+        over25?: number;
+        under25?: number;
+        bttsYes?: number;
+        bttsNo?: number;
+    };
+    /** Desvio do Dixon-Coles em relação ao Poisson para placares baixos */
+    dixonColesDeviation?: {
+        score00: number;
+        score10: number;
+        score01: number;
+        score11: number;
+        maxDeviation: number;
+    };
 }
 /** Configuração padrão */
 export declare const DEFAULT_CONFIG: AnalysisConfig;

@@ -6,7 +6,8 @@ import {
   rankMarkets,
   DEFAULT_BANKROLL_CONFIG
 } from '@statistics/index';
-import type { AnalysisResult } from '@statistics/types';
+import type { AnalysisResult } from '@statistics/index';
+import type { RankedMarket } from '@statistics/index';
 import api from '../../services/api';
 import './OddsEvaluation.css';
 
@@ -26,7 +27,8 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
   const [selectedBookmakerId, setSelectedBookmakerId] = useState('');
   const [bankroll, setBankroll] = useState(1000);
   const [kellyFraction, setKellyFraction] = useState<'quarter' | 'half' | 'full'>('quarter');
-  const [maxStakePercent, setMaxStakePercent] = useState(2); // 2% max stake
+  const [maxStakePercent, setMaxStakePercent] = useState(2);
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
   
   // Odds input state
   const [oddHome, setOddHome] = useState('2.00');
@@ -51,7 +53,6 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
         }
       } catch (err) {
         console.error('Erro ao carregar casas de apostas:', err);
-        // Fallback
         const fallback = [
           { id: '1', name: 'Bet365' },
           { id: '2', name: 'Betano' },
@@ -62,11 +63,10 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
         setSelectedBookmakerId('1');
       }
     };
-
     fetchBookmakers();
   }, []);
 
-  // Fetch existing odds if editing a saved analysis
+  // Load saved odds if editing
   useEffect(() => {
     if (savedAnalysisId) {
       const fetchSavedOdds = async () => {
@@ -74,12 +74,10 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
           const res = await api.get(`/analyses/${savedAnalysisId}`);
           const data = res.data;
           if (data.odds && data.odds.length > 0) {
-            // Find odds by market and outcome
             const findOdd = (market: string, outcome: string) => {
               const item = data.odds.find((o: any) => o.market === market && o.outcome === outcome);
               return item ? item.oddValue.toString() : '';
             };
-
             const oh = findOdd('1X2', 'HOME');
             const od = findOdd('1X2', 'DRAW');
             const oa = findOdd('1X2', 'AWAY');
@@ -87,7 +85,6 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
             const ou = findOdd('OVER_UNDER_25', 'UNDER');
             const oby = findOdd('BTTS', 'YES');
             const obn = findOdd('BTTS', 'NO');
-
             if (oh) setOddHome(oh);
             if (od) setOddDraw(od);
             if (oa) setOddAway(oa);
@@ -95,10 +92,7 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
             if (ou) setOddUnder(ou);
             if (oby) setOddBttsYes(oby);
             if (obn) setOddBttsNo(obn);
-
-            if (data.odds[0]?.bookmakerId) {
-              setSelectedBookmakerId(data.odds[0].bookmakerId);
-            }
+            if (data.odds[0]?.bookmakerId) setSelectedBookmakerId(data.odds[0].bookmakerId);
           }
         } catch (err) {
           console.error('Erro ao carregar odds salvas:', err);
@@ -108,13 +102,21 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
     }
   }, [savedAnalysisId]);
 
-  // Helper parser
   const parseOdd = (val: string): number => {
     const num = parseFloat(val.replace(',', '.'));
     return isNaN(num) || num <= 1 ? 0 : num;
   };
 
-  // Perform evaluations
+  // Confidence from result
+  const modelConfidence = result.modelConfidence ?? 60;
+  const confidenceLabel = result.modelConfidenceLabel ?? 'Moderada';
+
+  const getConfidenceColor = (score: number) => {
+    if (score >= 70) return '#22c55e';
+    if (score >= 45) return '#f59e0b';
+    return '#ef4444';
+  };
+
   const evaluators = [
     {
       marketName: '1X2',
@@ -160,7 +162,6 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
     }
   ];
 
-  // Map to evaluations argument
   const marketEvaluations = evaluators
     .filter(e => e.odd > 0)
     .map(e => ({
@@ -170,17 +171,19 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
       marketProbability: 1 / e.odd,
       odd: e.odd,
       bookmaker: bookmakers.find(b => b.id === selectedBookmakerId)?.name || 'Casa Selecionada',
+      modelConfidence,
     }));
 
   const rankedMarkets = rankMarkets(marketEvaluations);
+
+  const hasAnyOdds = marketEvaluations.length > 0;
+  const hybridActive = result.hybridWeights != null;
 
   const handleSaveAnalysis = async () => {
     if (saving) return;
     setSaving(true);
     setSaveSuccess(false);
-
     try {
-      // Save/Create Team endpoints return team objects. Let's send names, backend resolves/creates them.
       const payload = {
         homeTeamName: result.homeTeam,
         awayTeamName: result.awayTeam,
@@ -193,11 +196,10 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
         drawProb: result.markets.matchResult.draw,
         awayWinProb: result.markets.matchResult.awayWin,
         totalExpected: result.lambdas.expectedTotalGoals,
-        // Send odds
         odds: evaluators.filter(e => e.odd > 0).map(e => ({
           bookmakerId: selectedBookmakerId,
           market: e.marketName,
-          outcome: e.marketLabel.includes('Mandante') ? 'HOME' 
+          outcome: e.marketLabel.includes('Mandante') ? 'HOME'
                  : e.marketLabel.includes('Visitante') ? 'AWAY'
                  : e.marketLabel.includes('Empate') ? 'DRAW'
                  : e.marketLabel.includes('Over') ? 'OVER'
@@ -243,13 +245,84 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
     }
   };
 
+  const confidenceAngle = (modelConfidence / 100) * 180;
+
   return (
     <div className="odds-evaluation card">
       <div className="card-header">
-        <h3 className="card-title">⚖️ Avaliação de Odds & Valor (EV)</h3>
+        <h3 className="card-title">⚖️ Avaliação de Odds &amp; Valor (EV)</h3>
         <p className="card-subtitle">Insira as odds da sua casa de apostas para calcular o valor estatístico e Kelly Criterion</p>
       </div>
 
+      {/* ── Painel de Confiança do Modelo (Fase 3) ─────────────────────────── */}
+      <div className="confidence-panel">
+        <div className="confidence-gauge-wrapper">
+          <div className="confidence-gauge" title={`Confiança do Modelo: ${modelConfidence.toFixed(0)}`}>
+            <svg viewBox="0 0 120 70" className="gauge-svg">
+              {/* Track */}
+              <path d="M 10 65 A 50 50 0 0 1 110 65" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="10" strokeLinecap="round" />
+              {/* Fill */}
+              <path
+                d="M 10 65 A 50 50 0 0 1 110 65"
+                fill="none"
+                stroke={getConfidenceColor(modelConfidence)}
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={`${(modelConfidence / 100) * 157} 157`}
+              />
+              <text x="60" y="58" textAnchor="middle" fill="white" fontSize="18" fontWeight="bold">
+                {modelConfidence.toFixed(0)}
+              </text>
+              <text x="60" y="68" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="7">
+                /100
+              </text>
+            </svg>
+          </div>
+          <div className="confidence-info">
+            <span className="confidence-label" style={{ color: getConfidenceColor(modelConfidence) }}>
+              {confidenceLabel}
+            </span>
+            <p className="confidence-desc">
+              Confiança baseada em tamanho de amostra, dados casa/fora e xG disponível.
+            </p>
+          </div>
+        </div>
+
+        <div className="confidence-weights">
+          <div className="weight-pill">
+            <span>🧠 Modelo</span>
+            <strong style={{ color: '#3b82f6' }}>
+              {result.hybridWeights ? `${(result.hybridWeights.model * 100).toFixed(0)}%` : '—'}
+            </strong>
+          </div>
+          <div className="weight-divider">×</div>
+          <div className="weight-pill">
+            <span>📊 Mercado</span>
+            <strong style={{ color: '#8b5cf6' }}>
+              {result.hybridWeights ? `${(result.hybridWeights.market * 100).toFixed(0)}%` : '—'}
+            </strong>
+          </div>
+          {!hybridActive && (
+            <div className="hybrid-hint">
+              ↳ Insira as odds abaixo para ativar o modelo híbrido
+            </div>
+          )}
+        </div>
+
+        {/* Dixon-Coles deviation alert */}
+        {result.dixonColesDeviation && result.dixonColesDeviation.maxDeviation > 0.02 && (
+          <div className="dc-alert">
+            <span>🔬</span>
+            <span>
+              <strong>Dixon-Coles ativo</strong> — Correção de placares baixos aplicada.
+              Maior desvio: <strong>{(result.dixonColesDeviation.maxDeviation * 100).toFixed(1)}pp</strong> no placar&nbsp;
+              {Math.abs(result.dixonColesDeviation.score00) > Math.abs(result.dixonColesDeviation.score11) ? '0×0' : '1×1'}.
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* ── Config ─────────────────────────────────────────────────────────── */}
       <div className="evaluation-config-grid">
         <div className="input-group">
           <label htmlFor="bookmaker-select">Casa de Apostas</label>
@@ -303,7 +376,7 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
         </div>
       </div>
 
-      {/* Odds Input Form */}
+      {/* ── Odds Input ─────────────────────────────────────────────────────── */}
       <h4 className="section-subtitle">Disponibilizar Odds do Mercado</h4>
       <div className="odds-inputs-container">
         <div className="market-odds-group">
@@ -353,7 +426,7 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
         </div>
       </div>
 
-      {/* Results Evaluation Table */}
+      {/* ── Ranking Table ──────────────────────────────────────────────────── */}
       {rankedMarkets.length > 0 && (
         <div className="evaluation-results-table-wrapper">
           <h4 className="section-subtitle">Ranqueamento de Mercados por Valor Composto</h4>
@@ -363,12 +436,14 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
                 <th className="text-center">Rank</th>
                 <th>Mercado</th>
                 <th className="text-center">Prob. Modelo</th>
+                <th className="text-center">Incerteza</th>
                 <th className="text-center">Odd Justa</th>
                 <th className="text-center">Odd Casa</th>
-                <th className="text-center">EV (%)</th>
+                <th className="text-center">EV Central</th>
+                <th className="text-center">EV Pessimista</th>
                 <th className="text-center">Categoria</th>
                 <th className="text-center">Risco</th>
-                <th className="text-center">Stake Sugerida</th>
+                <th className="text-center">Stake</th>
               </tr>
             </thead>
             <tbody>
@@ -378,38 +453,105 @@ export default function OddsEvaluation({ result, savedAnalysisId, onSaved }: Pro
                   kellyFraction,
                   maxStakePercent: maxStakePercent / 100
                 });
+                const isExpanded = expandedRow === m.marketLabel;
 
                 return (
-                  <tr key={m.marketLabel} className={m.evCategory.includes('VALUE') ? 'row-has-value' : ''}>
-                    <td className="text-center font-bold text-accent">#{m.rank}</td>
-                    <td className="font-semibold">{m.marketLabel}</td>
-                    <td className="text-center text-mono">{(m.probability * 100).toFixed(1)}%</td>
-                    <td className="text-center text-mono text-muted">{m.fairOdd.toFixed(2)}</td>
-                    <td className="text-center text-mono font-bold">{m.odd.toFixed(2)}</td>
-                    <td className={`text-center text-mono font-bold ${m.evPercent >= 0 ? 'text-green' : 'text-red'}`}>
-                      {m.evPercent >= 0 ? '+' : ''}{m.evPercent.toFixed(1)}%
-                    </td>
-                    <td className="text-center">
-                      <span className={`ev-badge ${getEvBadgeClass(m.evCategory)}`}>
-                        {evCategoryLabel(m.evCategory)}
-                      </span>
-                    </td>
-                    <td className="text-center">{getRiskLabel(m.riskLevel)}</td>
-                    <td className="text-center text-mono font-bold text-green">
-                      {kelly.hasEdge ? `R$ ${kelly.cappedStake.toFixed(2)}` : 'R$ 0,00'}
-                      {kelly.hasEdge && kelly.cappedStake < kelly.suggestedStake && (
-                        <span className="max-stake-indicator" title="Stake limitada pelo máximo configurado"> (Max)</span>
-                      )}
-                    </td>
-                  </tr>
+                  <React.Fragment key={m.marketLabel}>
+                    <tr
+                      className={`${m.evCategory.includes('VALUE') ? 'row-has-value' : ''} ${m.isFalseValue ? 'row-false-value' : ''}`}
+                      onClick={() => setExpandedRow(isExpanded ? null : m.marketLabel)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <td className="text-center font-bold text-accent">#{m.rank}</td>
+                      <td className="font-semibold">
+                        {m.marketLabel}
+                        {m.isFalseValue && (
+                          <span className="false-value-tag" title="Divergência elevada com baixa confiança no modelo">
+                            ⚠️ Possível Falso Value
+                          </span>
+                        )}
+                        {m.robustEV.isRobustValue && (
+                          <span className="robust-value-tag" title="EV positivo mesmo no cenário pessimista">
+                            🛡️ Robusto
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-center text-mono">
+                        {(m.probability * 100).toFixed(1)}%
+                        <div className="divergence-pill" style={{ color: m.divergencePP > 0 ? '#22c55e' : '#ef4444' }}>
+                          {m.divergencePP > 0 ? '+' : ''}{m.divergencePP.toFixed(1)}pp
+                        </div>
+                      </td>
+                      <td className="text-center text-mono text-muted">
+                        ±{m.uncertaintyBand.halfWidthPP.toFixed(1)}pp
+                      </td>
+                      <td className="text-center text-mono text-muted">{m.fairOdd.toFixed(2)}</td>
+                      <td className="text-center text-mono font-bold">{m.odd.toFixed(2)}</td>
+                      <td className={`text-center text-mono font-bold ${m.evPercent >= 0 ? 'text-green' : 'text-red'}`}>
+                        {m.evPercent >= 0 ? '+' : ''}{m.evPercent.toFixed(1)}%
+                      </td>
+                      <td className={`text-center text-mono ${m.robustEV.pessimisticPct >= 0 ? 'text-green' : 'text-red'}`}>
+                        {m.robustEV.pessimisticPct >= 0 ? '+' : ''}{m.robustEV.pessimisticPct.toFixed(1)}%
+                      </td>
+                      <td className="text-center">
+                        <span className={`ev-badge ${getEvBadgeClass(m.evCategory)}`}>
+                          {evCategoryLabel(m.evCategory)}
+                        </span>
+                      </td>
+                      <td className="text-center">{getRiskLabel(m.riskLevel)}</td>
+                      <td className="text-center text-mono font-bold text-green">
+                        {kelly.hasEdge ? `R$ ${kelly.cappedStake.toFixed(2)}` : 'R$ 0,00'}
+                        {kelly.hasEdge && kelly.cappedStake < kelly.suggestedStake && (
+                          <span className="max-stake-indicator" title="Stake limitada pelo máximo configurado"> (Max)</span>
+                        )}
+                      </td>
+                    </tr>
+
+                    {/* Linha expandida com EV robusto e explicação */}
+                    {isExpanded && (
+                      <tr className="expanded-row">
+                        <td colSpan={11}>
+                          <div className="expanded-content">
+                            <div className="robust-ev-grid">
+                              <div className="rev-item">
+                                <span className="rev-label">📉 Pessimista</span>
+                                <span className={`rev-value ${m.robustEV.pessimisticPct >= 0 ? 'text-green' : 'text-red'}`}>
+                                  {m.robustEV.pessimisticPct >= 0 ? '+' : ''}{m.robustEV.pessimisticPct.toFixed(1)}%
+                                </span>
+                                <span className="rev-prob">p = {(m.uncertaintyBand.lower * 100).toFixed(1)}%</span>
+                              </div>
+                              <div className="rev-item rev-central">
+                                <span className="rev-label">🎯 Central</span>
+                                <span className={`rev-value ${m.robustEV.centralPct >= 0 ? 'text-green' : 'text-red'}`}>
+                                  {m.robustEV.centralPct >= 0 ? '+' : ''}{m.robustEV.centralPct.toFixed(1)}%
+                                </span>
+                                <span className="rev-prob">p = {(m.uncertaintyBand.central * 100).toFixed(1)}%</span>
+                              </div>
+                              <div className="rev-item">
+                                <span className="rev-label">📈 Otimista</span>
+                                <span className="rev-value text-green">
+                                  +{m.robustEV.optimisticPct.toFixed(1)}%
+                                </span>
+                                <span className="rev-prob">p = {(m.uncertaintyBand.upper * 100).toFixed(1)}%</span>
+                              </div>
+                            </div>
+                            <div className="explanation-box">
+                              <p className="explanation-text">{m.explanation}</p>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 );
               })}
             </tbody>
           </table>
+          <p className="table-hint">💡 Clique em uma linha para ver EV Robusto e explicação detalhada</p>
         </div>
       )}
 
-      {/* Save Action */}
+      {/* ── Save Action ────────────────────────────────────────────────────── */}
       <div className="evaluation-save-box">
         {saveSuccess ? (
           <div className="save-success-banner">

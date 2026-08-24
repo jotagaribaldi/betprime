@@ -190,3 +190,210 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Fase 3: Painel de Confiança ────────────────────────── */
+.confidence-panel {
+  background: rgba(59, 130, 246, 0.04);
+  border: 1px solid rgba(59, 130, 246, 0.12);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.confidence-gauge-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.confidence-gauge {
+  flex-shrink: 0;
+  width: 120px;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.confidence-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.confidence-label {
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+}
+
+.confidence-desc {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.confidence-weights {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.weight-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.weight-pill strong {
+  font-size: var(--text-xl);
+}
+
+.weight-divider {
+  font-size: var(--text-2xl);
+  color: var(--color-text-muted);
+  font-weight: 300;
+}
+
+.hybrid-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Dixon-Coles alert */
+.dc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: rgba(139, 92, 246, 0.06);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.dc-alert strong {
+  color: var(--color-text-primary);
+}
+
+/* ── Fase 3: Tags na tabela ─────────────────────────────── */
+.false-value-tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-size: 10px;
+  font-weight: var(--font-bold);
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+
+.robust-value-tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-size: 10px;
+  font-weight: var(--font-bold);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+
+.row-false-value {
+  background: rgba(245, 158, 11, 0.025) !important;
+}
+
+.divergence-pill {
+  font-size: 10px;
+  font-weight: var(--font-semibold);
+  margin-top: 2px;
+}
+
+/* ── Fase 3: Linha expandida ────────────────────────────── */
+.expanded-row td {
+  background: rgba(59, 130, 246, 0.03) !important;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.15) !important;
+}
+
+.expanded-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.robust-ev-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.rev-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  text-align: center;
+}
+
+.rev-central {
+  background: rgba(59, 130, 246, 0.06);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.rev-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-semibold);
+}
+
+.rev-value {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  font-family: var(--font-mono);
+}
+
+.rev-prob {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+.explanation-box {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.explanation-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.table-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-top: var(--space-3);
+  font-style: italic;
+}

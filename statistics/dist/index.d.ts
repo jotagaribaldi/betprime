@@ -2,6 +2,11 @@ export type { GameRecord, H2HRecord, AbsenceImpact, AbsenceReason, Absence, Team
 export { DEFAULT_CONFIG } from './types.js';
 export { poissonPMF, poissonDistribution, generateScoreMatrix, normalizeMatrix, matrixSum, factorial } from './models/poisson.js';
 export { calculateLambdas } from './models/lambda-calculator.js';
+export { applyDixonColes, dixonColesDeviation } from './models/dixon-coles.js';
+export { calculateModelConfidence } from './models/confidence.js';
+export type { ConfidenceResult } from './models/confidence.js';
+export { calculateHybridModel } from './models/hybrid.js';
+export type { MarketOddsInput, HybridProbResult, Hybrid1X2Result, HybridOUResult, HybridBTTSResult, HybridModelResult, MarketProbPair, } from './models/hybrid.js';
 export { calculateMatchResult } from './markets/match-result.js';
 export { calculateOverUnder, calculateGoalsDistribution } from './markets/over-under.js';
 export { calculateBTTS } from './markets/btts.js';
@@ -22,5 +27,8 @@ export { calculateKelly, DEFAULT_BANKROLL_CONFIG } from './evaluation/kelly.js';
 export type { KellyResult, BankrollConfig } from './evaluation/kelly.js';
 export { calculateValueScore, rankMarkets, assessRisk, DEFAULT_SCORE_WEIGHTS } from './evaluation/ranking.js';
 export type { RankedMarket, ScoreWeights, MarketEvaluation } from './evaluation/ranking.js';
+export { calculateUncertaintyBand, calculateRobustEV, detectFalseValue, } from './evaluation/uncertainty.js';
+export type { UncertaintyBand, RobustEV } from './evaluation/uncertainty.js';
 export { runAnalysis } from './engine.js';
+export type { AnalysisOptions } from './engine.js';
 //# sourceMappingURL=index.d.ts.map

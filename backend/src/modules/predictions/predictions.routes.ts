@@ -182,6 +182,63 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+// PUT /api/analyses/:id — atualizar uma análise existente
+router.put('/:id', async (req, res, next) => {
+  try {
+    const existing = await prisma.analysis.findUniqueOrThrow({
+      where: { id: req.params.id },
+    });
+
+    if (existing.userId !== req.user!.userId) {
+      res.status(403).json({ error: 'Acesso negado' });
+      return;
+    }
+
+    const data = analysisSchema.parse(req.body);
+
+    // Atualiza odds se fornecidas
+    if (data.odds && data.odds.length > 0) {
+      const matchId = existing.matchId;
+      for (const odd of data.odds) {
+        await prisma.odd.upsert({
+          where: {
+            matchId_bookmakerId_marketType_selection: {
+              matchId,
+              bookmakerId: odd.bookmakerId,
+              marketType: odd.market,
+              selection: odd.outcome,
+            }
+          },
+          update: { value: odd.oddValue },
+          create: {
+            matchId,
+            bookmakerId: odd.bookmakerId,
+            marketType: odd.market,
+            selection: odd.outcome,
+            value: odd.oddValue,
+          }
+        });
+      }
+    }
+
+    const updated = await prisma.analysis.update({
+      where: { id: req.params.id },
+      data: {
+        lambdaHome: data.lambdaHome,
+        lambdaAway: data.lambdaAway,
+        homeWinProb: data.homeWinProb,
+        drawProb: data.drawProb,
+        awayWinProb: data.awayWinProb,
+        totalExpected: data.totalExpected,
+        marketsData: data.marketsData || {},
+        rankingData: data.rankingData ?? null,
+      },
+    });
+
+    res.json(updated);
+  } catch (err) { next(err); }
+});
+
 // DELETE /api/analyses/:id
 router.delete('/:id', async (req, res, next) => {
   try {

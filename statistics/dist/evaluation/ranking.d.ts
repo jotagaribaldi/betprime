@@ -1,11 +1,17 @@
 import type { EVCategory } from './ev.js';
-/** Item ranqueado */
+import type { UncertaintyBand, RobustEV } from './uncertainty.js';
+/** Item ranqueado — enriquecido com dados da Fase 3 */
 export interface RankedMarket {
     rank: number;
     marketName: string;
     marketLabel: string;
     odd: number;
+    /** Probabilidade híbrida usada no EV (modelo + mercado) */
     probability: number;
+    /** Probabilidade do modelo puro (Poisson) */
+    modelProbability: number;
+    /** Probabilidade implícita do mercado (sem margem) */
+    marketProbability: number;
     fairOdd: number;
     ev: number;
     evPercent: number;
@@ -14,6 +20,16 @@ export interface RankedMarket {
     score: number;
     riskLevel: 'low' | 'medium' | 'high';
     bookmaker?: string;
+    /** Divergência entre modelo e mercado em pp */
+    divergencePP: number;
+    /** Faixa de incerteza da probabilidade */
+    uncertaintyBand: UncertaintyBand;
+    /** EV em três cenários */
+    robustEV: RobustEV;
+    /** Se verdadeiro, possível falso value (divergência alta + baixa confiança) */
+    isFalseValue: boolean;
+    /** Explicação em linguagem natural da recomendação */
+    explanation: string;
 }
 /** Pesos configuráveis do VALUE SCORE */
 export interface ScoreWeights {
@@ -29,7 +45,9 @@ export declare const DEFAULT_SCORE_WEIGHTS: ScoreWeights;
 export interface MarketEvaluation {
     marketName: string;
     marketLabel: string;
+    /** Probabilidade do modelo (Poisson puro ou híbrida) */
     modelProbability: number;
+    /** Probabilidade implícita do mercado (SEM margem). Use 1/odd se não tiver. */
     marketProbability: number;
     odd: number;
     bookmaker?: string;
@@ -53,6 +71,7 @@ export declare function calculateValueScore(eval_: MarketEvaluation, weights?: S
 export declare function assessRisk(probability: number): 'low' | 'medium' | 'high';
 /**
  * Ranqueia uma lista de mercados avaliados, ordenando por VALUE SCORE.
+ * Inclui cálculos da Fase 3: EV Robusto, Incerteza, Explicação, Falso Value.
  */
 export declare function rankMarkets(evaluations: MarketEvaluation[], weights?: ScoreWeights): RankedMarket[];
 //# sourceMappingURL=ranking.d.ts.map

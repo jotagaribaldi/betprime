@@ -69,8 +69,24 @@ export default function ResultsView({ result, savedAnalysisId, onSaved }: Props)
         </div>
         <div className="stat-card">
           <span className="stat-label">Modelo</span>
-          <span className="stat-value text-accent" style={{ fontSize: 'var(--text-lg)' }}>Poisson</span>
+          <span className="stat-value text-accent" style={{ fontSize: 'var(--text-sm)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+            Poisson
+            {result.dcScoreMatrix && (
+              <span style={{ fontSize: '10px', color: 'var(--color-purple)', fontWeight: 600 }}>+ Dixon-Coles</span>
+            )}
+          </span>
         </div>
+        {result.modelConfidence !== undefined && (
+          <div className="stat-card" style={{ borderColor: result.modelConfidence >= 70 ? 'rgba(34,197,94,0.3)' : result.modelConfidence >= 40 ? 'rgba(245,158,11,0.3)' : 'rgba(239,68,68,0.3)' }}>
+            <span className="stat-label">Confiança</span>
+            <span className="stat-value" style={{ color: result.modelConfidence >= 70 ? 'var(--color-green)' : result.modelConfidence >= 40 ? '#f59e0b' : 'var(--color-red)', fontSize: 'var(--text-lg)' }}>
+              {result.modelConfidence.toFixed(0)}/100
+            </span>
+            <span style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+              {result.modelConfidenceLabel}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Markets Grid */}

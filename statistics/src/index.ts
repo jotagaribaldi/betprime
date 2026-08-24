@@ -17,6 +17,21 @@ export { DEFAULT_CONFIG } from './types.js';
 export { poissonPMF, poissonDistribution, generateScoreMatrix, normalizeMatrix, matrixSum, factorial } from './models/poisson.js';
 export { calculateLambdas } from './models/lambda-calculator.js';
 
+// Fase 3 — Novos Modelos
+export { applyDixonColes, dixonColesDeviation } from './models/dixon-coles.js';
+export { calculateModelConfidence } from './models/confidence.js';
+export type { ConfidenceResult } from './models/confidence.js';
+export { calculateHybridModel } from './models/hybrid.js';
+export type {
+  MarketOddsInput,
+  HybridProbResult,
+  Hybrid1X2Result,
+  HybridOUResult,
+  HybridBTTSResult,
+  HybridModelResult,
+  MarketProbPair,
+} from './models/hybrid.js';
+
 // Markets
 export { calculateMatchResult } from './markets/match-result.js';
 export { calculateOverUnder, calculateGoalsDistribution } from './markets/over-under.js';
@@ -43,5 +58,14 @@ export type { KellyResult, BankrollConfig } from './evaluation/kelly.js';
 export { calculateValueScore, rankMarkets, assessRisk, DEFAULT_SCORE_WEIGHTS } from './evaluation/ranking.js';
 export type { RankedMarket, ScoreWeights, MarketEvaluation } from './evaluation/ranking.js';
 
+// Fase 3 — Novos módulos de Avaliação
+export {
+  calculateUncertaintyBand,
+  calculateRobustEV,
+  detectFalseValue,
+} from './evaluation/uncertainty.js';
+export type { UncertaintyBand, RobustEV } from './evaluation/uncertainty.js';
+
 // Engine
 export { runAnalysis } from './engine.js';
+export type { AnalysisOptions } from './engine.js';
