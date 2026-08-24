@@ -1,0 +1,17 @@
+{
+  "name": "betprime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor de Decisão Estatística para Mercados de Futebol",
+  "workspaces": [
+    "statistics",
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=statistics && npm run build --workspace=frontend",
+    "test": "npm run test --workspace=statistics",
+    "test:all": "npm run test --workspaces --if-present"
+  }
+}
