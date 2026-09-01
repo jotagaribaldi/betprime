@@ -57,6 +57,8 @@ model Match {
   status      MatchStatus @default(SCHEDULED)
   homeScore   Int?     @map("home_score")
   awayScore   Int?     @map("away_score")
+  externalId  String?  @map("external_id")        // ID na API-Football
+  oddsLastSyncedAt DateTime? @map("odds_last_synced_at")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -142,10 +144,43 @@ model Analysis {
   totalExpected  Float    @map("total_expected")
   marketsData    Json     @map("markets_data")
   rankingData    Json?    @map("ranking_data")
+  
+  // Fase 5 — Backtesting & Liquidação
+  homeScoreFinal Int?     @map("home_score_final")
+  awayScoreFinal Int?     @map("away_score_final")
+  closingOdds    Json?    @map("closing_odds")
+  isSettled      Boolean  @default(false) @map("is_settled")
+  settledAt      DateTime? @map("settled_at")
+  profitPnl      Float?   @map("profit_pnl")
+  brierScore     Float?   @map("brier_score")
+  clvPercent     Float?   @map("clv_percent")
+
   createdAt      DateTime @default(now()) @map("created_at")
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
 
   @@map("analyses")
+}
+// ==================== LOGS DE SINCRONIZAÇÃO ====================
+
+model SyncLog {
+  id         String   @id @default(uuid())
+  jobName    String   @map("job_name")      // 'fixtures' | 'odds' | 'results'
+  status     SyncStatus @default(RUNNING)
+  itemsTotal Int      @default(0) @map("items_total")
+  itemsOk    Int      @default(0) @map("items_ok")
+  itemsError Int      @default(0) @map("items_error")
+  message    String?  @db.Text
+  startedAt  DateTime @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+
+  @@map("sync_logs")
+}
+
+enum SyncStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  ERROR
 }

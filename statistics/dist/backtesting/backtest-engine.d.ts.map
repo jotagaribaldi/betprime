@@ -1,0 +1,1 @@
+{"version":3,"file":"backtest-engine.d.ts","sourceRoot":"","sources":["../../src/backtesting/backtest-engine.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,mBAAmB,EAAE,eAAe,EAAE,MAAM,aAAa,CAAC;AAKxE;;GAEG;AACH,wBAAgB,WAAW,CACzB,OAAO,EAAE,mBAAmB,EAAE,EAC9B,eAAe,GAAE,MAAa,GAC7B,eAAe,CAuGjB"}

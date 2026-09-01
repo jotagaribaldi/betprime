@@ -1,0 +1,206 @@
+.mc-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.mc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mc-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.2rem 0;
+}
+
+.mc-subtitle {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* ── Divergence Badge ─────────────────────────────────────── */
+.div-badge {
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.div-badge.div-low  { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.div-badge.div-mod  { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.div-badge.div-high { background: rgba(239,68,68,0.15);  color: #ef4444; }
+
+/* ── Confidence Alert ─────────────────────────────────────── */
+.mc-confidence-alert {
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.mc-confidence-alert.level-baixa   { background: rgba(34,197,94,0.08);  border: 1px solid rgba(34,197,94,0.25); color: #86efac; }
+.mc-confidence-alert.level-moderada{ background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.25); color: #fde68a; }
+.mc-confidence-alert.level-elevada { background: rgba(239,68,68,0.08);  border: 1px solid rgba(239,68,68,0.25);  color: #fca5a5; }
+
+/* ── Table ────────────────────────────────────────────────── */
+.mc-table-wrapper {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+}
+
+.mc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.mc-table thead th {
+  background: var(--color-bg);
+  padding: 0.6rem 1rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mc-table thead th:first-child { text-align: left; }
+
+.mc-table tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.mc-table tbody tr:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.mc-table td {
+  padding: 0.55rem 1rem;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.mc-market-name {
+  text-align: left !important;
+  font-weight: 500;
+}
+
+.mc-prob {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+}
+
+.mc-prob.mc-divergent {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.mc-mc-col {
+  color: var(--color-accent) !important;
+  font-weight: 600;
+}
+
+/* ── Delta Bar ────────────────────────────────────────────── */
+.mc-delta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.mc-delta-bar.level-baixa   { background: rgba(34,197,94,0.12);  color: #22c55e; }
+.mc-delta-bar.level-moderada{ background: rgba(251,191,36,0.12); color: #fbbf24; }
+.mc-delta-bar.level-elevada { background: rgba(239,68,68,0.12);  color: #ef4444; }
+
+/* ── Goals Distribution ───────────────────────────────────── */
+.mc-goals-dist {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.mc-goals-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 1rem 0;
+}
+
+.mc-goals-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 120px;
+  padding-bottom: 0.5rem;
+}
+
+.mc-goal-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.mc-goal-bar-wrapper {
+  display: flex;
+  align-items: flex-end;
+  height: 80px;
+}
+
+.mc-goal-bar {
+  width: 100%;
+  min-height: 4px;
+  background: linear-gradient(to top, var(--color-accent), rgba(99,102,241,0.4));
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease;
+}
+
+.mc-goal-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.mc-goal-pct {
+  font-size: 0.66rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Legend ───────────────────────────────────────────────── */
+.mc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  align-items: center;
+}
+
+.mc-legend-sep { opacity: 0.3; }
+.mc-legend-note { font-style: italic; }
+.mc-legend-poisson { color: var(--color-text-muted); }
+.mc-legend-dc      { color: #a78bfa; }
+.mc-legend-mc      { color: var(--color-accent); }

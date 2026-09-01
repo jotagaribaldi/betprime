@@ -4,6 +4,9 @@ import Layout from './components/layout/Layout';
 import Dashboard from './pages/Dashboard';
 import NewAnalysis from './pages/NewAnalysis';
 import SavedAnalyses from './pages/SavedAnalyses';
+import Backtesting from './pages/Backtesting';
+import Sync from './pages/Sync';
+import UpcomingMatches from './pages/UpcomingMatches';
 import Auth from './pages/Auth';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -101,6 +104,33 @@ function App() {
                 <SavedAnalyses />
               </ProtectedRoute>
             } 
+          />
+
+          <Route
+            path="/backtesting"
+            element={
+              <ProtectedRoute>
+                <Backtesting />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/sync"
+            element={
+              <ProtectedRoute>
+                <Sync />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/upcoming"
+            element={
+              <ProtectedRoute>
+                <UpcomingMatches />
+              </ProtectedRoute>
+            }
           />
 
           {/* Fallback */}

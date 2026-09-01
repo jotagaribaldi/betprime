@@ -9,6 +9,7 @@ import matchesRoutes from './modules/matches/matches.routes.js';
 import bookmakersRoutes from './modules/bookmakers/bookmakers.routes.js';
 import oddsRoutes from './modules/odds/odds.routes.js';
 import predictionsRoutes from './modules/predictions/predictions.routes.js';
+import { settleRouter, backtestRouter } from './modules/backtest/backtest.routes.js';
 const app = express();
 // ---- Global Middleware ----
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
@@ -29,6 +30,8 @@ app.use('/api/matches', matchesRoutes);
 app.use('/api/bookmakers', bookmakersRoutes);
 app.use('/api/odds', oddsRoutes);
 app.use('/api/analyses', predictionsRoutes);
+app.use('/api/analyses', settleRouter);
+app.use('/api/backtest', backtestRouter);
 // ---- 404 ----
 app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Rota não encontrada' });

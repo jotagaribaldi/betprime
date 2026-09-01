@@ -10,6 +10,11 @@ import matchesRoutes from './modules/matches/matches.routes.js';
 import bookmakersRoutes from './modules/bookmakers/bookmakers.routes.js';
 import oddsRoutes from './modules/odds/odds.routes.js';
 import predictionsRoutes from './modules/predictions/predictions.routes.js';
+import { settleRouter, backtestRouter } from './modules/backtest/backtest.routes.js';
+import syncRouter from './sync/sync.routes.js';
+import { startSyncScheduler } from './sync/sync.scheduler.js';
+
+
 
 const app = express();
 
@@ -34,6 +39,10 @@ app.use('/api/matches', matchesRoutes);
 app.use('/api/bookmakers', bookmakersRoutes);
 app.use('/api/odds', oddsRoutes);
 app.use('/api/analyses', predictionsRoutes);
+app.use('/api/analyses', settleRouter);
+app.use('/api/backtest', backtestRouter);
+app.use('/api/sync', syncRouter);
+
 
 // ---- 404 ----
 app.use('/api', (_req, res) => {
@@ -49,9 +58,11 @@ app.listen(config.port, () => {
 ╔══════════════════════════════════════════╗
 ║  ⚡ BetPrime API v1.0.0                  ║
 ║  🚀 Porta: ${config.port}                          ║
-║  📊 Motor Estatístico Fase 2             ║
+║  📊 Motor Estatístico Fase 6             ║
+║  🔗 Sync de APIs Externas Ativo          ║
 ╚══════════════════════════════════════════╝
   `);
+  startSyncScheduler();
 });
 
 export default app;

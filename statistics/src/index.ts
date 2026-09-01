@@ -9,6 +9,8 @@ export type {
   ScoreMatrix, MatchResultProbs, DoubleChanceProbs, OverUnderProb,
   BTTSProbs, ExactScoreProb, GoalsDistribution, MarketProbabilities,
   AnalysisResult,
+  BrierScoreResult, LogLossResult, CLVResult,
+  BacktestRecordInput, BacktestSummary, CalibrationResult,
 } from './types.js';
 
 export { DEFAULT_CONFIG } from './types.js';
@@ -17,7 +19,7 @@ export { DEFAULT_CONFIG } from './types.js';
 export { poissonPMF, poissonDistribution, generateScoreMatrix, normalizeMatrix, matrixSum, factorial } from './models/poisson.js';
 export { calculateLambdas } from './models/lambda-calculator.js';
 
-// Fase 3 — Novos Modelos
+// Fase 3 — Modelos
 export { applyDixonColes, dixonColesDeviation } from './models/dixon-coles.js';
 export { calculateModelConfidence } from './models/confidence.js';
 export type { ConfidenceResult } from './models/confidence.js';
@@ -32,12 +34,25 @@ export type {
   MarketProbPair,
 } from './models/hybrid.js';
 
+// Fase 4 — Novos Modelos
+export { runMonteCarlo } from './models/monte-carlo.js';
+export type { MonteCarloResult } from './models/monte-carlo.js';
+
 // Markets
 export { calculateMatchResult } from './markets/match-result.js';
 export { calculateOverUnder, calculateGoalsDistribution } from './markets/over-under.js';
 export { calculateBTTS } from './markets/btts.js';
 export { calculateDoubleChance } from './markets/double-chance.js';
 export { calculateExactScores } from './markets/exact-score.js';
+
+// Fase 4 — Handicap Asiático
+export {
+  calculateAsianHandicap,
+  calculateAllHandicapLines,
+  calculateAHEV,
+  ahFairOdd,
+} from './markets/asian-handicap.js';
+export type { AsianHandicapResult, AHOutcome, AHLine } from './markets/asian-handicap.js';
 
 // Odds
 export { impliedProbability, probabilityToOdd, impliedProbabilities } from './odds/implied-prob.js';
@@ -58,7 +73,7 @@ export type { KellyResult, BankrollConfig } from './evaluation/kelly.js';
 export { calculateValueScore, rankMarkets, assessRisk, DEFAULT_SCORE_WEIGHTS } from './evaluation/ranking.js';
 export type { RankedMarket, ScoreWeights, MarketEvaluation } from './evaluation/ranking.js';
 
-// Fase 3 — Novos módulos de Avaliação
+// Fase 3 — Avaliação
 export {
   calculateUncertaintyBand,
   calculateRobustEV,
@@ -66,6 +81,41 @@ export {
 } from './evaluation/uncertainty.js';
 export type { UncertaintyBand, RobustEV } from './evaluation/uncertainty.js';
 
+// Fase 4 — Avaliação
+export {
+  calculateMarketCorrelation,
+  calculateAllCorrelations,
+  jointProbability,
+} from './evaluation/correlation.js';
+export type { MarketCorrelation } from './evaluation/correlation.js';
+
+export { calculateDivergence } from './evaluation/divergence.js';
+export type { DivergenceReport, MarketDivergence } from './evaluation/divergence.js';
+
+// Fase 4 — Bilhetes
+export { generateTickets } from './tickets/ticket-generator.js';
+export type {
+  GeneratedTicket,
+  TicketBet,
+  TicketProfile,
+  TicketOdds,
+} from './tickets/ticket-generator.js';
+
 // Engine
 export { runAnalysis } from './engine.js';
 export type { AnalysisOptions } from './engine.js';
+
+// Fase 5 — Backtesting, Calibração, Brier Score, Log Loss, CLV
+export { calculateBrierScore, calculateMultiClassBrierScore } from './backtesting/brier-score.js';
+export type { BinaryPrediction, MultiClassPrediction } from './backtesting/brier-score.js';
+
+export { calculateLogLoss } from './backtesting/log-loss.js';
+export type { BinaryLogLossInput } from './backtesting/log-loss.js';
+
+export { calculateCLV, calculatePortfolioCLV } from './backtesting/clv.js';
+
+export { runBacktest } from './backtesting/backtest-engine.js';
+
+export { optimizeModelWeights } from './calibration/auto-calibration.js';
+export type { HistoricalMatchForCalibration } from './calibration/auto-calibration.js';
+

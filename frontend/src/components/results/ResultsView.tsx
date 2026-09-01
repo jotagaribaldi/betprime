@@ -1,5 +1,8 @@
 import type { AnalysisResult } from '@statistics/types';
 import OddsEvaluation from './OddsEvaluation';
+import AHPanel from './AHPanel';
+import TicketsPanel from './TicketsPanel';
+import MonteCarloPanel from './MonteCarloPanel';
 import './ResultsView.css';
 
 interface Props {
@@ -220,6 +223,39 @@ export default function ResultsView({ result, savedAnalysisId, onSaved }: Props)
         result={result} 
         savedAnalysisId={savedAnalysisId} 
         onSaved={onSaved} 
+      />
+
+      {/* Fase 4: Handicap Asiático */}
+      {markets.asianHandicap && markets.asianHandicap.length > 0 && (
+        <AHPanel
+          ahLines={markets.asianHandicap}
+          homeTeam={result.homeTeam}
+          awayTeam={result.awayTeam}
+        />
+      )}
+
+      {/* Fase 4: Monte Carlo + Divergência */}
+      {result.monteCarloResult && result.divergenceReport && (
+        <MonteCarloPanel
+          monteCarloResult={result.monteCarloResult}
+          divergenceReport={result.divergenceReport}
+          poissonProbs={{
+            homeWin: markets.matchResult.homeWin,
+            draw: markets.matchResult.draw,
+            awayWin: markets.matchResult.awayWin,
+            over25: markets.overUnder.find(o => o.line === 2.5)?.over ?? 0,
+            bttsYes: markets.btts.yes,
+          }}
+          homeTeam={result.homeTeam}
+          awayTeam={result.awayTeam}
+        />
+      )}
+
+      {/* Fase 4: Bilhetes Gerados */}
+      <TicketsPanel
+        tickets={result.generatedTickets ?? []}
+        homeTeam={result.homeTeam}
+        awayTeam={result.awayTeam}
       />
 
       {/* Disclaimer */}

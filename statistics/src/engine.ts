@@ -1,7 +1,8 @@
 // ============================================================
-// BetPrime — Analysis Engine v2 (Fase 3)
+// BetPrime — Analysis Engine v2 (Fase 4)
 // Orquestra o fluxo completo de cálculo estatístico:
 // Poisson → Dixon-Coles → Mercados → Confiança → Híbrido
+// → Monte Carlo → Divergência → Handicap Asiático → Bilhetes
 // ============================================================
 
 import type {
@@ -14,13 +15,19 @@ import { applyDixonColes, dixonColesDeviation } from './models/dixon-coles.js';
 import { calculateModelConfidence } from './models/confidence.js';
 import type { MarketOddsInput } from './models/hybrid.js';
 import { calculateHybridModel } from './models/hybrid.js';
+import { runMonteCarlo } from './models/monte-carlo.js';
 import { calculateMatchResult } from './markets/match-result.js';
 import { calculateOverUnder, calculateGoalsDistribution } from './markets/over-under.js';
 import { calculateBTTS } from './markets/btts.js';
 import { calculateDoubleChance } from './markets/double-chance.js';
 import { calculateExactScores } from './markets/exact-score.js';
+import { calculateAllHandicapLines } from './markets/asian-handicap.js';
+import { calculateDivergence } from './evaluation/divergence.js';
+import { calculateAllCorrelations } from './evaluation/correlation.js';
+import type { TicketOdds } from './tickets/ticket-generator.js';
+import { generateTickets } from './tickets/ticket-generator.js';
 
-/** Opções avançadas para o motor de análise (Fase 3) */
+/** Opções avançadas para o motor de análise */
 export interface AnalysisOptions {
   /** Odds de mercado para calibração do modelo híbrido */
   marketOdds?: MarketOddsInput;
@@ -30,21 +37,23 @@ export interface AnalysisOptions {
   dixonColesRho?: number;
   /** Forçar peso fixo do modelo (0–1); se omitido, calculado automaticamente */
   modelWeightOverride?: number;
+  /** Fase 4: Executar simulação Monte Carlo (default: true) */
+  runMonteCarlo?: boolean;
+  /** Fase 4: Número de simulações Monte Carlo (default: 100_000) */
+  monteCarloSimulations?: number;
+  /** Fase 4: Odds para o gerador de bilhetes */
+  ticketOdds?: TicketOdds;
+  /** Fase 4: Incluir linhas de Handicap Asiático (default: true) */
+  includeAsianHandicap?: boolean;
 }
 
 /**
  * Executa análise completa de uma partida.
  *
- * Fluxo Fase 3:
+ * Fluxo Fase 4:
  * Dados → Lambdas → Poisson → Dixon-Coles → Mercados
- *       → Confiança → Híbrido → Resultado Enriquecido
- *
- * @param homeTeam Dados do mandante
- * @param awayTeam Dados do visitante
- * @param h2h Dados de confrontos diretos (opcional)
- * @param config Configuração da análise
- * @param matchInfo Informações da partida (data, competição, estádio)
- * @param options Opções avançadas Fase 3 (odds de mercado, Dixon-Coles, etc.)
+ *       → Confiança → Híbrido → Monte Carlo → Divergência
+ *       → Handicap Asiático → Correlações → Bilhetes → Resultado
  */
 export function runAnalysis(
   homeTeam: TeamData,
@@ -59,6 +68,10 @@ export function runAnalysis(
     useDixonColes = true,
     dixonColesRho = -0.1,
     modelWeightOverride,
+    runMonteCarlo: doMC = true,
+    monteCarloSimulations = 100_000,
+    ticketOdds,
+    includeAsianHandicap = true,
   } = options;
 
   // ── 1. Calcular lambdas ────────────────────────────────────────────────────
@@ -71,10 +84,20 @@ export function runAnalysis(
     config.maxGoals
   );
 
+  // Mercados Poisson puro (para comparação na divergência)
+  const poissonMatchResult = calculateMatchResult(poissonMatrix);
+  const poissonOverUnder = calculateOverUnder(poissonMatrix);
+  const poissonBTTS = calculateBTTS(poissonMatrix);
+
   // ── 3. Aplicar correção Dixon-Coles ────────────────────────────────────────
   let activeMatrix = poissonMatrix;
   let dcDeviation: AnalysisResult['dixonColesDeviation'] | undefined;
   let dcMatrix: AnalysisResult['dcScoreMatrix'] | undefined;
+
+  // Mercados DC (para comparação na divergência)
+  let dcMatchResult = poissonMatchResult;
+  let dcOverUnder = poissonOverUnder;
+  let dcBTTS = poissonBTTS;
 
   if (useDixonColes) {
     const corrected = applyDixonColes(
@@ -85,7 +108,11 @@ export function runAnalysis(
     );
     dcMatrix = corrected;
     dcDeviation = dixonColesDeviation(poissonMatrix, corrected);
-    activeMatrix = corrected; // Motor usa matriz corrigida como principal
+    activeMatrix = corrected;
+
+    dcMatchResult = calculateMatchResult(corrected);
+    dcOverUnder = calculateOverUnder(corrected);
+    dcBTTS = calculateBTTS(corrected);
   }
 
   // ── 4. Calcular mercados a partir da matriz ────────────────────────────────
@@ -137,15 +164,12 @@ export function runAnalysis(
     };
     marketOddsUsed = marketOdds;
 
-    // Atualiza as probabilidades do 1X2 com os valores híbridos
-    // (usado pelo ranking na OddsEvaluation.tsx)
     markets.matchResult = {
       homeWin: hybridResult.matchResult.homeWin.hybridProb,
       draw: hybridResult.matchResult.draw.hybridProb,
       awayWin: hybridResult.matchResult.awayWin.hybridProb,
     };
 
-    // Atualiza Over/Under 2.5
     const newOU = markets.overUnder.map(ou => {
       if (ou.line === 2.5) {
         return {
@@ -158,17 +182,60 @@ export function runAnalysis(
     });
     markets.overUnder = newOU;
 
-    // Atualiza BTTS
     markets.btts = {
       yes: hybridResult.btts.yes.hybridProb,
       no: hybridResult.btts.no.hybridProb,
     };
 
-    // Recalcula Dupla Chance com base no 1X2 híbrido
     markets.doubleChance = calculateDoubleChance(markets.matchResult);
   }
 
-  // ── 7. Montar resultado ────────────────────────────────────────────────────
+  // ── 7. Monte Carlo + Divergência ──────────────────────────────────────────
+  let monteCarloResult: AnalysisResult['monteCarloResult'] | undefined;
+  let divergenceReport: AnalysisResult['divergenceReport'] | undefined;
+  let adjustedConfidence = confidence.score;
+
+  if (doMC) {
+    monteCarloResult = runMonteCarlo(
+      lambdas.lambdaHome,
+      lambdas.lambdaAway,
+      monteCarloSimulations
+    );
+
+    divergenceReport = calculateDivergence(
+      { matchResult: poissonMatchResult, overUnder: poissonOverUnder, btts: poissonBTTS },
+      { matchResult: dcMatchResult, overUnder: dcOverUnder, btts: dcBTTS },
+      monteCarloResult
+    );
+
+    // Aplicar fator de redução de confiança baseado na divergência
+    adjustedConfidence = Math.round(
+      confidence.score * divergenceReport.confidenceReductionFactor
+    );
+  }
+
+  // ── 8. Handicap Asiático ───────────────────────────────────────────────────
+  if (includeAsianHandicap) {
+    markets.asianHandicap = calculateAllHandicapLines(activeMatrix);
+  }
+
+  // ── 9. Correlações entre mercados ──────────────────────────────────────────
+  const marketCorrelations = calculateAllCorrelations(activeMatrix);
+
+  // ── 10. Gerar Bilhetes ────────────────────────────────────────────────────
+  let generatedTickets: AnalysisResult['generatedTickets'] | undefined;
+  if (ticketOdds && Object.keys(ticketOdds).length > 0) {
+    generatedTickets = generateTickets(
+      activeMatrix,
+      markets.matchResult,
+      markets.overUnder,
+      markets.btts,
+      ticketOdds,
+      adjustedConfidence
+    );
+  }
+
+  // ── 11. Montar resultado ───────────────────────────────────────────────────
   return {
     id: crypto.randomUUID?.() ?? Date.now().toString(),
     homeTeam: homeTeam.name,
@@ -184,10 +251,16 @@ export function runAnalysis(
     createdAt: new Date().toISOString(),
 
     // Fase 3
-    modelConfidence: confidence.score,
+    modelConfidence: adjustedConfidence,
     modelConfidenceLabel: confidence.label,
     hybridWeights,
     marketOddsUsed,
     dixonColesDeviation: dcDeviation,
+
+    // Fase 4
+    monteCarloResult,
+    divergenceReport,
+    generatedTickets,
+    marketCorrelations,
   };
 }

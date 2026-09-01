@@ -14,8 +14,72 @@ const matchSchema = z.object({
   stadium: z.string().optional(),
 });
 
+// GET /api/matches/upcoming — partidas próximas com odds (para o dashboard de jogos do dia)
+router.get('/upcoming', async (req, res, next) => {
+  try {
+    const days = Number(req.query.days ?? 7);
+    const now = new Date();
+    const until = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+    const matches = await prisma.match.findMany({
+      where: {
+        status: { in: ['SCHEDULED', 'LIVE'] },
+        date: { gte: now, lte: until },
+      },
+      include: {
+        homeTeam: { select: { id: true, name: true, shortName: true } },
+        awayTeam: { select: { id: true, name: true, shortName: true } },
+        odds: {
+          include: { bookmaker: { select: { name: true, slug: true } } },
+          orderBy: [{ marketType: 'asc' }, { selection: 'asc' }],
+        },
+        _count: { select: { analyses: true } },
+      },
+      orderBy: { date: 'asc' },
+      take: 50,
+    });
+
+    // Agrupa odds por mercado e calcula best odds
+    const enriched = matches.map((m) => {
+      const byMarket: Record<string, { bookmaker: string; selection: string; value: number }[]> = {};
+      for (const odd of m.odds) {
+        if (!byMarket[odd.marketType]) byMarket[odd.marketType] = [];
+        byMarket[odd.marketType].push({
+          bookmaker: odd.bookmaker.name,
+          selection: odd.selection,
+          value: odd.value,
+        });
+      }
+
+      // Best odds por selection em 1X2
+      const h2h = byMarket['1X2'] ?? [];
+      const bestHome = Math.max(0, ...h2h.filter((o) => o.selection === 'home').map((o) => o.value));
+      const bestDraw = Math.max(0, ...h2h.filter((o) => o.selection === 'draw').map((o) => o.value));
+      const bestAway = Math.max(0, ...h2h.filter((o) => o.selection === 'away').map((o) => o.value));
+
+      return {
+        id: m.id,
+        date: m.date,
+        competition: m.competition,
+        stadium: m.stadium,
+        status: m.status,
+        oddsLastSyncedAt: m.oddsLastSyncedAt,
+        homeTeam: m.homeTeam,
+        awayTeam: m.awayTeam,
+        analysesCount: m._count.analyses,
+        bookmakerCount: new Set(m.odds.map((o) => o.bookmaker.name)).size,
+        bestOdds: { home: bestHome, draw: bestDraw, away: bestAway },
+        markets: byMarket,
+      };
+    });
+
+    res.json(enriched);
+  } catch (err) { next(err); }
+});
+
 // GET /api/matches
 router.get('/', async (req, res, next) => {
+
   try {
     const status = req.query.status as string | undefined;
     const matches = await prisma.match.findMany({

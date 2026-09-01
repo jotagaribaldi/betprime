@@ -177,6 +177,8 @@ export interface MarketProbabilities {
     btts: BTTSProbs;
     exactScores: ExactScoreProb[];
     goalsDistribution: GoalsDistribution;
+    /** Fase 4: Resultados de Handicap Asiático (linhas -1.5 a +1.5) */
+    asianHandicap?: import('./markets/asian-handicap.js').AsianHandicapResult[];
 }
 /** Resultado completo de uma análise */
 export interface AnalysisResult {
@@ -231,6 +233,124 @@ export interface AnalysisResult {
         score11: number;
         maxDeviation: number;
     };
+    /** Resultado da simulação Monte Carlo */
+    monteCarloResult?: import('./models/monte-carlo.js').MonteCarloResult;
+    /** Relatório de divergência entre modelos */
+    divergenceReport?: import('./evaluation/divergence.js').DivergenceReport;
+    /** Bilhetes gerados */
+    generatedTickets?: import('./tickets/ticket-generator.js').GeneratedTicket[];
+    /** Correlações entre pares de mercados */
+    marketCorrelations?: import('./evaluation/correlation.js').MarketCorrelation[];
+    /** Resultado do cálculo do Brier Score */
+    brierScore?: BrierScoreResult;
+    /** Resultado do cálculo do Log Loss */
+    logLoss?: LogLossResult;
+}
+/** Resultado da avaliação de Brier Score */
+export interface BrierScoreResult {
+    /** Score médio [0, 1] — quanto menor, melhor (0 = perfeito) */
+    score: number;
+    /** Número de predições avaliadas */
+    count: number;
+    /** Desempenho relativo a um modelo ingênuo de 50% */
+    skillScore: number;
+}
+/** Resultado da avaliação de Log Loss */
+export interface LogLossResult {
+    /** Loss médio [0, +inf) — quanto menor, melhor */
+    loss: number;
+    /** Número de predições avaliadas */
+    count: number;
+}
+/** Resultado do cálculo de CLV (Closing Line Value) */
+export interface CLVResult {
+    /** Odd tomada no momento da aposta */
+    placedOdd: number;
+    /** Odd no fechamento do mercado */
+    closingOdd: number;
+    /** Vantagem em % em relação ao fechamento: ((placedOdd / closingOdd) - 1) * 100 */
+    clvPercent: number;
+    /** Se a aposta superou a linha de fechamento (clvPercent > 0) */
+    beatClosingLine: boolean;
+}
+/** Entrada de um registro resolvido para backtesting */
+export interface BacktestRecordInput {
+    /** ID da análise */
+    analysisId: string;
+    /** Nome do mandante */
+    homeTeam: string;
+    /** Nome do visitante */
+    awayTeam: string;
+    /** Nome do mercado (ex: 'Grêmio ou Empate', 'Over 2.5', 'Home Win') */
+    marketName: string;
+    /** Probabilidade estimada pelo modelo [0, 1] */
+    modelProb: number;
+    /** Odd no momento da aposta */
+    placedOdd: number;
+    /** Odd no fechamento (opcional) */
+    closingOdd?: number;
+    /** Stake apostado em R$ ou unidades */
+    stake: number;
+    /** Placar real do mandante */
+    actualHomeGoals: number;
+    /** Placar real do visitante */
+    actualAwayGoals: number;
+    /** Se o mercado escolhido foi vencedor (true/false) ou push (null) */
+    isWin: boolean | null;
+}
+/** Resumo consolidado de um Backtest */
+export interface BacktestSummary {
+    /** Total de apostas processadas */
+    totalBets: number;
+    /** Total de vitórias */
+    wins: number;
+    /** Total de derrotas */
+    losses: number;
+    /** Total de reembolsos / pushes */
+    pushes: number;
+    /** Taxa de acerto (wins / (wins + losses)) em % [0, 100] */
+    hitRate: number;
+    /** Total investido */
+    totalStaked: number;
+    /** Retorno total líquido (PnL em valor) */
+    totalProfit: number;
+    /** Retorno sobre investimento em % (Profit / TotalStaked * 100) */
+    roi: number;
+    /** Yield em % */
+    yield: number;
+    /** Maior queda de banca em % */
+    maxDrawdown: number;
+    /** CLV médio em % */
+    avgClvPercent: number;
+    /** Percentual de apostas que superaram a linha de fechamento */
+    beatClosingRate: number;
+    /** Brier Score acumulado do modelo */
+    overallBrierScore: number;
+    /** Log Loss acumulado do modelo */
+    overallLogLoss: number;
+    /** Curva de evolução de banca por aposta */
+    equityCurve: Array<{
+        betIndex: number;
+        cumulativeProfit: number;
+        bankroll: number;
+    }>;
+}
+/** Resultado da otimização automática de pesos */
+export interface CalibrationResult {
+    /** Peso ideal recomendado para o modelo próprio [0.0, 1.0] */
+    optimalModelWeight: number;
+    /** Peso ideal para o mercado [0.0, 1.0] */
+    optimalMarketWeight: number;
+    /** Menor Brier Score atingido com a combinação de pesos */
+    minBrierScore: number;
+    /** Brier Score original antes da calibração */
+    originalBrierScore: number;
+    /** Histórico da variação do Brier Score por peso */
+    weightGrid: Array<{
+        weightModel: number;
+        weightMarket: number;
+        brierScore: number;
+    }>;
 }
 /** Configuração padrão */
 export declare const DEFAULT_CONFIG: AnalysisConfig;

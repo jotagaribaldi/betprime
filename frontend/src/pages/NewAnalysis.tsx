@@ -98,17 +98,24 @@ export default function NewAnalysis() {
   const navigate = useNavigate();
   const location = useLocation();
   const savedAnalysisId = location.state?.savedAnalysisId;
+  const prefill = location.state?.prefill as {
+    homeTeam?: string;
+    awayTeam?: string;
+    matchDate?: string;
+    competition?: string;
+    stadium?: string;
+  } | undefined;
 
   const [step, setStep] = useState<Step>('match');
   const [dataTab, setDataTab] = useState<DataTab>('home');
   const [loadingSaved, setLoadingSaved] = useState(false);
 
-  // Match info
-  const [homeTeamName, setHomeTeamName] = useState('');
-  const [awayTeamName, setAwayTeamName] = useState('');
-  const [matchDate, setMatchDate] = useState('');
-  const [competition, setCompetition] = useState('');
-  const [stadium, setStadium] = useState('');
+  // Match info — inicializa com prefill se disponível (vindo de Jogos do Dia)
+  const [homeTeamName, setHomeTeamName] = useState(prefill?.homeTeam ?? '');
+  const [awayTeamName, setAwayTeamName] = useState(prefill?.awayTeam ?? '');
+  const [matchDate, setMatchDate] = useState(prefill?.matchDate ?? '');
+  const [competition, setCompetition] = useState(prefill?.competition ?? '');
+  const [stadium, setStadium] = useState(prefill?.stadium ?? '');
 
   // Config
   const [gamesCount, setGamesCount] = useState<5 | 10 | 15 | 20 | 30>(10);
@@ -233,6 +240,22 @@ export default function NewAnalysis() {
           <div className="card-header">
             <h2 className="card-title">Nova Análise</h2>
           </div>
+          {prefill && (prefill.homeTeam || prefill.awayTeam) && (
+            <div style={{
+              margin: '0 0 var(--space-4) 0',
+              padding: '10px 16px',
+              background: 'rgba(59,130,246,0.08)',
+              border: '1px solid rgba(59,130,246,0.25)',
+              borderRadius: 'var(--radius-md)',
+              fontSize: 'var(--text-sm)',
+              color: '#93c5fd',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}>
+              🗓️ <span>Partida importada de <strong>Jogos do Dia</strong>. Verifique os dados e clique em Próximo.</span>
+            </div>
+          )}
           <div className="match-form">
             <div className="match-teams">
               <TeamSearchInput

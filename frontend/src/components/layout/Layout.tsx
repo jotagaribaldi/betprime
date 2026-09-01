@@ -9,8 +9,11 @@ interface LayoutProps {
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: '📊' },
+  { path: '/upcoming', label: 'Jogos do Dia', icon: '🗓️' },
   { path: '/analysis/new', label: 'Nova Análise', icon: '⚽' },
   { path: '/analyses', label: 'Análises Salvas', icon: '💾' },
+  { path: '/backtesting', label: 'Auditoria', icon: '🔬' },
+  { path: '/sync', label: 'Sincronização', icon: '🔗' },
 ];
 
 export default function Layout({ children }: LayoutProps) {
@@ -72,8 +75,11 @@ export default function Layout({ children }: LayoutProps) {
         <header className="top-header">
           <div className="breadcrumb">
             {location.pathname === '/' && 'Dashboard'}
+            {location.pathname === '/upcoming' && '🗓️ Jogos do Dia'}
             {location.pathname === '/analysis/new' && 'Nova Análise'}
             {location.pathname === '/analyses' && 'Análises Salvas'}
+            {location.pathname === '/backtesting' && 'Auditoria & Backtesting'}
+            {location.pathname === '/sync' && '🔗 Sincronização de Dados'}
             {location.pathname.includes('/results') && 'Resultados da Análise'}
           </div>
           <div className="header-actions">

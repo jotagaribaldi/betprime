@@ -1,0 +1,190 @@
+.ah-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.ah-header {
+  margin-bottom: 1.2rem;
+}
+
+.ah-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.ah-subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin: 0 0 0.8rem 0;
+}
+
+.ah-side-toggle {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ah-toggle-btn {
+  padding: 0.35rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ah-toggle-btn.active {
+  background: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+}
+
+.ah-table-wrapper {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+}
+
+.ah-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.ah-table thead th {
+  background: var(--color-bg);
+  padding: 0.6rem 0.8rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ah-table tbody tr {
+  border-top: 1px solid var(--color-border);
+  transition: background 0.15s;
+}
+
+.ah-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ah-row-zero {
+  background: rgba(var(--color-accent-rgb, 99, 102, 241), 0.05) !important;
+}
+
+.ah-table td {
+  padding: 0.55rem 0.8rem;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.ah-line-cell {
+  text-align: left !important;
+}
+
+.ah-line-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.ah-line-badge.negative {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.ah-line-badge.positive {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+}
+
+.ah-line-badge.zero {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818cf8;
+}
+
+.ah-prob-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 80px;
+}
+
+.ah-prob-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(99, 102, 241, 0.5);
+  min-width: 2px;
+  transition: width 0.3s;
+}
+
+.ah-prob-bar.loss {
+  background: rgba(239, 68, 68, 0.5);
+}
+
+.ah-loss-cell {
+  color: var(--color-text-muted) !important;
+}
+
+.ah-fair-odd {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.ah-ev-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ah-ev-badge.ev-strong { background: rgba(34,197,94,0.18); color: #22c55e; }
+.ah-ev-badge.ev-moderate { background: rgba(251,191,36,0.18); color: #fbbf24; }
+.ah-ev-badge.ev-marginal { background: rgba(156,163,175,0.15); color: #9ca3af; }
+.ah-ev-badge.ev-negative { background: rgba(239,68,68,0.12); color: #ef4444; }
+
+.ah-no-odd { color: var(--color-text-muted); }
+
+.ah-show-all-btn {
+  margin-top: 0.8rem;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-accent);
+  padding: 0.35rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ah-show-all-btn:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.ah-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}

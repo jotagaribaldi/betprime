@@ -1,0 +1,272 @@
+.tickets-panel {
+  margin-top: 1.5rem;
+}
+
+.tickets-header {
+  margin-bottom: 1.2rem;
+}
+
+.tickets-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 0.25rem 0;
+}
+
+.tickets-subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.tickets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+/* ── Ticket Card ─────────────────────────────────────────── */
+.ticket-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--ticket-color, #6366f1);
+  border-radius: 14px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.ticket-card:hover {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+  transform: translateY(-2px);
+}
+
+.ticket-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ticket-profile-badge {
+  padding: 0.25rem 0.8rem;
+  border-radius: 20px;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ticket-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ticket-robust-badge {
+  font-size: 0.72rem;
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  padding: 0.15rem 0.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.ticket-ev-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.ticket-ev-badge.strong   { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.ticket-ev-badge.moderate { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.ticket-ev-badge.marginal { background: rgba(156,163,175,0.12); color: #9ca3af; }
+.ticket-ev-badge.negative { background: rgba(239,68,68,0.12);  color: #ef4444; }
+
+.ticket-description {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  font-style: italic;
+}
+
+/* ── Bet Rows ─────────────────────────────────────────────── */
+.ticket-bets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ticket-bet-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--color-bg);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+
+.ticket-bet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ticket-bet-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ticket-bet-risk {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.risk-baixo   { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.risk-médio   { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.risk-alto    { background: rgba(239,68,68,0.12);  color: #ef4444; }
+
+.ticket-bet-odds {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.ticket-bet-odd {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.ticket-bet-prob {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.ticket-bet-fair {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+
+/* ── Ticket Stats ─────────────────────────────────────────── */
+.ticket-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.8rem;
+}
+
+.ticket-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.ticket-stat-label {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ticket-stat-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.ticket-stat-value.positive { color: #22c55e; }
+.ticket-stat-value.negative { color: #ef4444; }
+
+/* ── Expand ───────────────────────────────────────────────── */
+.ticket-expand-btn {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-accent);
+  padding: 0.3rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  align-self: flex-start;
+}
+
+.ticket-expand-btn:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.ticket-justification {
+  background: var(--color-bg);
+  border-radius: 8px;
+  padding: 0.8rem;
+  font-size: 0.78rem;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.ticket-disclaimer {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  font-style: italic;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.5rem;
+}
+
+/* ── Empty State ──────────────────────────────────────────── */
+.tickets-empty {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.tickets-empty-icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.tickets-empty h3 {
+  color: var(--color-text);
+  margin: 0 0 0.5rem 0;
+}
+
+.tickets-empty p {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* ── Disclaimer ───────────────────────────────────────────── */
+.tickets-disclaimer {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  background: rgba(99, 102, 241, 0.06);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .tickets-grid {
+    grid-template-columns: 1fr;
+  }
+}
